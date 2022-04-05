@@ -1,9 +1,9 @@
-## Authorization
+# Authorization
 The Core Building Block (Core BB) enables authorization by providing authenticated users with tokens that can be validated by other services in the Rokwire ecosystem. These tokens are [JSON Web Tokens (JWTs)](https://datatracker.ietf.org/doc/html/rfc7519) that encode the relevant information about the user needed to determine what resources they should be able to access.
 
 The public key of the keypair used to sign these tokens is published publicly by the Core BB so that any relying service may easily access this key and use it to validate a token that it received. 
 
-### Token Types
+## Token Types
 There are several types of tokens that are provided by the Core BB. 
 * **Access:** Access tokens are JWTs populated with information necessary to authorize access to resources throughout the system. 
   * **User:** A User Access Token can be generated through the user [Sign In Flow]() and [Refresh Flow](). These tokens provide full access to a user's data and therefore **MUST ONLY** be sent to other first-party Rokwire Building Blocks/services. 
@@ -42,7 +42,7 @@ type Claims struct {
 }
 ```
 
-### Standard Claims
+## Standard Claims
 The following standard JWT claims are used and guaranteed to be populated.
 | Name    | Key | Type   | Description | 
 |---------| ----|--------|-------------|
@@ -51,7 +51,7 @@ The following standard JWT claims are used and guaranteed to be populated.
 | Expiration Time | exp | [DateTime]() | The time after which the token is expired and no longer valid. This claim will be a datetime string encoded in the [RFC 3339 format](https://datatracker.ietf.org/doc/html/rfc3339). |
 | Issued At | iat | [DateTime]() | The time at which the token was issued. This claim can be used to calculate the age of the token. It will be a datetime string encoded in the [RFC 3339 format](https://datatracker.ietf.org/doc/html/rfc3339). |
 
-### Custom Claims
+## Custom Claims
 The following additional custom claims are available in the token. The "Required" field indicates whether or not the claim will always be specified in [Access Tokens](#token-types).
 | Name    | Key | Type   | Required | Description | 
 |---------| ----|--------|----------|-------------|
@@ -71,7 +71,7 @@ The following additional custom claims are available in the token. The "Required
 | External IDs | external_ids | map (string : string) | false | An object containing user's [External IDs](). These IDs should only be used for the purpose of communicating with external systems. Internally the "sub" claim should be used to identify the user instead. |
 | UID | uid | string | false | The user identifier associated with the specified Auth Type. For example, if the Auth Type is email, this will be the user's email address. |
 
-### Personal Information Claims
+## Personal Information Claims
 Claims containing personal info on the user for display purposes. These claims **MUST NOT** be used as an identifier for the user or shared with any third-party entities.
 
 | Name    | Key | Type   | Required | Description | 
@@ -80,7 +80,7 @@ Claims containing personal info on the user for display purposes. These claims *
 | Email | email | string | false | The user's primary email address. |
 | Phone | phone | string | false | The user's primary phone number. |
 
-### Scopes
+## Scopes
 Scopes are the fundamental unit used to define what actions and resources an entity is authorized to access on behalf of a user. Scopes are structured in the following format `{service_id}:{resource}:{operation}` where:
 * `service_id` - The [Service ID]() of the service that the scope applies to. Eg. the `core` Service ID indicates that this scope applies for the Core BB.
 * `resource` - The resource that is covered by the scope. Eg. the `email` resource may indicate that this scope applies to the user's email address.
@@ -90,10 +90,10 @@ Scopes are granted by a user to a service for to enable the service to provide t
 
 > **Note:** While [Permissions](#permissions) are used to define which administrative actions can be taken, scopes indicate what actions may be taken on a user's behalf. 
 
-### Admin
+## Admin
 Admin authorization is managed through the `permission`, `group`, and `role` concepts. Admin accounts may be assigned any combination of these elements to allow for flexible and easy management of privileges across the system. 
 
-#### Permissions
+### Permissions
 The base unit of admin authorization in the Rokwire ecosystem is the `permission`. Permissions are defined and used by Rokwire services to authorize administrative actions. 
 
 Permissions **must** be:
@@ -121,13 +121,14 @@ Using the guidelines described above, the following permissions should be define
 * `delete_groups` - DELETE /admin/groups
 * `all_groups`- GET, PUT, POST, DELETE /admin/groups
 
-#### Roles
+### Roles
 A `role` is a collection of permissions that can be created to easily assign and manage user access. It can be defined and managed per application, organization pair to enable certain users to perform a specific administrative job within that App/Org. Each role must be given a name and description that clearly conveys its intended purpose and use. Roles may be managed at the system level to prevent organization admins from modifying them.
 
-#### Groups
+### Groups
 A `group` is a collection of users that share the same roles and permissions. It can be defined and managed per application, organization pair to allow admins to easily view and manage users with similar responsibilities and privileges. Each group must be given a name that clearly conveys its intended purpose and use. Groups may be managed at the system level to prevent organization admins from modifying them.
 
 ## Auth Flows
+There are several different process flows that must be followed to authenticate and authorize entities in the system.
 
 ### Sign In Flow
 The most basic auth flow in the system is the Sign In Flow. This is the flow that users will take when establishing a new [Login Session](#login-sessions). To do so, the user must authenticate using an [Auth Type](#authentication) that has previously been associated with their account through the [/auth/login](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_login) endpoint. The response of a successful authentication will contain the user's [Account]() information, an [Access Token](#token-types), and a [Refresh Token](#token-types) if enabled.
@@ -149,7 +150,7 @@ For applications that do not require user authentication to access some features
 
 This request will return an Anonymous ID that can be stored in the client. When making future requests to login, this ID can be provided to maintain consistency.
 
-**Warning:** This Anonymous ID is not verified or authenticated, so there is no guarantee that a given Anonymous ID will always be associated with the same user. There is also no guarantee that the same user will always have the same Anonymous ID. For example, clearning a device cache, reinstalling a client application, or using a new device could all result in a new Anonymous ID.
+> **Warning:** This Anonymous ID is not verified or authenticated, so there is no guarantee that a given Anonymous ID will always be associated with the same user. There is also no guarantee that the same user will always have the same Anonymous ID. For example, clearning a device cache, reinstalling a client application, or using a new device could all result in a new Anonymous ID.
 
 ### Scoped Flow
 The Scoped Flow is intended for users to authorize [Third-Party Services]() to access their data. In order to use this flow, the [Sign In Flow](#sign-in-flow) must be performed first to retrieve a [User Access Token](#token-types). This token can then be sent to the [/services/auth/authorize-service](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_authorize_service) endpoint to authorize a specific service with specific [Scopes](#scopes) and receive a [Scoped Access Token](#token-types) that can be shared with that service. 
@@ -159,4 +160,4 @@ Upon receiving the Scoped Access Token, the service can then verify the token, t
 ### Service Flow
 To authorize requests between [Services](), the Service Flow can be used to generate a [Service Access Token](#token-types) for a [Service Account](). 
 
-### Login Sessions
+## Login Sessions
