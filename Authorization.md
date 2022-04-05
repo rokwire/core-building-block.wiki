@@ -6,7 +6,8 @@ The public key of the keypair used to sign these tokens is published publicly by
 ## Token Types
 There are several types of tokens that are provided by the Core BB. 
 * **Access:** Access tokens are JWTs populated with information necessary to authorize access to resources throughout the system. 
-  * **User:** A User Access Token can be generated through the user [Sign In Flow]() and [Refresh Flow](). These tokens provide full access to a user's data and therefore **MUST ONLY** be sent to other first-party Rokwire Building Blocks/services. 
+  * **User:** A User Access Token can be generated through the user [Sign In Flow](#sign-in-flow) and [Refresh Flow](#refresh-flow). These tokens provide full access to a user's data and therefore **MUST ONLY** be sent to other first-party Rokwire Building Blocks/services. 
+  * **Anonymous:** An Anonymous Access Token can be genereated through the [Anonymous Flow](#anonymous-flow). These tokens can be generated without any authentication, and therefore **MUST ONLY** be allowed to access public data that any user of the application would be permitted to access.
   * **Scoped:** A Scoped Access Token may be generated to grant limited authorization to a specific third-party service through the user [Scoped Token Flow](). These tokens **MUST ONLY** be sent to the specified third-party service and other first-party Rokwire Building Blocks/services.
   * **Service:** Service Access Tokens can be generated through the [Service Token]() flow to allow services to authorize each other. 
 * **Refresh:** Refresh tokens are opaque tokens that can be generated along with a [Login Session](#login-sessions) to enable applications to retrieve fresh access tokens without user interaction. Upon use, these tokens will be rotated and the new refresh token will be returned. These tokens **MUST ONLY** be sent to the Core BB. 
@@ -131,12 +132,16 @@ A `group` is a collection of users that share the same roles and permissions. It
 There are several different process flows that must be followed to authenticate and authorize entities in the system.
 
 ### Sign In Flow
-The most basic auth flow in the system is the Sign In Flow. This is the flow that users will take when establishing a new [Login Session](#login-sessions). To do so, the user must authenticate using an [Auth Type](#authentication) that has previously been associated with their account through the [/auth/login](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_login) endpoint. The response of a successful authentication will contain the user's [Account]() information, an [Access Token](#token-types), and a [Refresh Token](#token-types) if enabled.
+The most basic auth flow in the system is the Sign In Flow. This is the flow that users will take when establishing a new [Login Session](#login-sessions). To do so, the user must authenticate using an [Auth Type](#authentication) that has previously been associated with their account through the [/services/auth/login](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_login) endpoint. The response of a successful authentication will contain the user's [Account]() information, an [Access Token](#token-types), and a [Refresh Token](#token-types) if enabled.
+
+> **Note:** For admin users, the [/admin/auth/login](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Admin/post_admin_auth_login) endpoint should be used instead
 
 The Sign In Flow may complete unsuccessfully in several situations. If the provided credentials do not match with an existing account, the user must [Sign Up](#sign-up-flow) before they can login. If the user has not yet [Verified](#authentication) the auth type they attempted to use, they must do so before continuing. If the provided credentials are not valid, an authentication error will be returned.
 
 ### Sign Up Flow
-When a new user would like to create an [Account]() for the first time, they must perfrom the Sign Up Flow. This will generate a new account record in the system and initiate [Verification](#authentication) if necessary. This flow is also initiated through the [/auth/login](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_login) endpoint, however some additional parameters may be required when compared to the [Sign In Flow](#sign-in-flow) depending on the [Auth Type](#authentication).
+When a new user would like to create an [Account]() for the first time, they must perfrom the Sign Up Flow. This will generate a new account record in the system and initiate [Verification](#authentication) if necessary. This flow is also initiated through the [/services/auth/login](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_login) endpoint, however some additional parameters may be required when compared to the [Sign In Flow](#sign-in-flow) depending on the [Auth Type](#authentication).
+
+> **Note:** For admin users, the [/admin/auth/login](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Admin/post_admin_auth_login) endpoint should be used instead
 
 Upon comlpeting the sign up request, the user must perform any necessary verification, then they will be able to follow the [Sign In Flow](#sign-in-flow) to login to the account and receive their access token.
 
@@ -145,12 +150,16 @@ If the provided credentials already match with an existing account, an error wil
 ### Refresh Flow
 The Refresh Flow allows a client application to retrieve a new [Access Token](#token-types) once the current access token expires without any user interaction. This flow may be disabled for some [App Types](). If it is enabled, the client will receive a [Refresh Token](#token-types) along with the access token. To initiate the refresh flow, this refresh token is sent to the [/services/auth/refresh](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_refresh) endpoint.
 
+> **Note:** For admin users, the [/admin/auth/refresh](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Admin/post_admin_auth_refresh) endpoint should be used instead
+
 ### Anonymous Flow
-For applications that do not require user authentication to access some features, the Anonymous Flow can be supported. This flow allows users to receive [Access Token](#token-types) without creating an account or providing any personal data. For this flow a request can be made to the [/auth/login](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_login) endpoint using the "anonymous" [Auth Type](#authentication). 
+For applications that do not require user authentication to access some features, the Anonymous Flow can be supported. This flow allows users to receive an [Anonymous Access Token](#token-types) without creating an account or providing any personal information. For this flow a request can be made to the [/services/auth/login](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_login) endpoint using the "anonymous" [Auth Type](#authentication). 
 
 This request will return an Anonymous ID that can be stored in the client. When making future requests to login, this ID can be provided to maintain consistency.
 
 > **Warning:** This Anonymous ID is not verified or authenticated, so there is no guarantee that a given Anonymous ID will always be associated with the same user. There is also no guarantee that the same user will always have the same Anonymous ID. For example, clearning a device cache, reinstalling a client application, or using a new device could all result in a new Anonymous ID.
+
+Since an [API Key](Authentication#api-keys) is the only form of credential needed to perform this flow, an anonymous token should **ONLY** be used to access public information. No private user information should be stored associated with an Anonymous ID. An Anonymous Token should **NEVER** receive access to any private user data. 
 
 ### Scoped Flow
 The Scoped Flow is intended for users to authorize [Third-Party Services]() to access their data. In order to use this flow, the [Sign In Flow](#sign-in-flow) must be performed first to retrieve a [User Access Token](#token-types). This token can then be sent to the [/services/auth/authorize-service](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_authorize_service) endpoint to authorize a specific service with specific [Scopes](#scopes) and receive a [Scoped Access Token](#token-types) that can be shared with that service. 
@@ -158,6 +167,15 @@ The Scoped Flow is intended for users to authorize [Third-Party Services]() to a
 Upon receiving the Scoped Access Token, the service can then verify the token, then pass it along to other Rokwire Building Blocks to retrieve information about the user that has been approved. 
 
 ### Service Flow
-To authorize requests between [Services](), the Service Flow can be used to generate a [Service Access Token](#token-types) for a [Service Account](). 
+To authorize requests between [Services](), the Service Flow can be used to generate a [Service Access Token](#token-types) for a [Service Account](). The Service Flow involves performing one of the supported forms of [Service Account Authentication](Authentication#service-account-authentication) by making a request to the [/bbs/access-token]() endpoint.
+
+> **Note:** For third-party services, the [/tps/access-token]() endpoint should be used instead
 
 ## Login Sessions
+Whenever a user successfully authenticates through the [Sign In Flow](#sign-in-flow), a new login session will be created. This will store information about the user account, the device they authenticated from, the authentication method used, and other state information. These login sessions are used to enable the [Refresh Flow](#refresh-flow) and keep track of the necessary to detect and prevent abuse of [Refresh Tokens](#token-types). 
+
+There are several mechanisms available to manage the lifetime of login sessions in the Login Session Settings of an [Application Organization](). These include the following:
+* **Max Concurrent Sessions** - The maximum number of concurrent login sessions that a single user can have. Once this maximum has been reached, the session that has not been used in the longest time will be removed before any new ones are created.
+* **Inactivity Expiration Policy** - A policy that defines the maximum duration that a login session can be valid without being used. Using a the [Refresh Flow](#refresh-flow) with a token from this session will reset this timer. 
+* **Time Since Login Expiration Policy** - A policy that defines the maximum duration that a login session can be valid since it was created by a login event. If this policy is active, no session can be older than the specified duration.
+* **Yearly Expireation Policy** - A policy that defines a specific day/time during the year that all login sessions become invalid. Each year on the specified day/time, any login session that was created over a year ago will be removed.

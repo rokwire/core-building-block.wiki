@@ -1,10 +1,20 @@
 # Authentication
-The Core Building Block (Core BB) includes an auth sub-service that provides the mechanisms used to authenticate and authorize users throughout the Rokwire ecosystem. Several authentication types are currently supported.
+The Core Building Block (Core BB) includes an auth sub-service that provides the mechanisms used to authenticate and authorize users throughout the Rokwire ecosystem.
 
-## Email
+## API Keys
+Each client application has an associated API key. To access any of the authentication endpoints this API key must be provided to ensure that the request is coming from a valid client. 
+
+> **Note:** These API keys should be used only when sending requests to the Core BB. Other Rokwire Building Blocks should not be storing these API keys directly, as this makes managing and updating them complicated. Instead, the client should use one of the [Auth Flows](Authorization#auth-flows) to retrieve an access token which can be sent to other BBs for authorization purposes. 
+
+While API keys should be protected and kept secure within client applications, an API key alone is not sufficient to be considered a form of authentication. In order to ensure that a request was sent by an entity with the appropriate authorization, some form of [User Authentication](#user-authentication) or [Service Account Authentication](#service-account-authentication) must take place. To learn more, see the [Anonymous Flow](Authorization#anonymous-flow) section.
+
+## User Authentication
+There are several supported mechanisms that allow users to authenticate with the Core BB.
+
+### Email
 Email authentication can be performed using an email address and password.
 
-### Email Auth Configuration
+#### Email Auth Configuration
 In order to allow the system to send emails for [Email Verification](#email-verification) and [Password Reset](#password-reset), the following environment variables must be configured on the Core BB:
 
 * **ROKWIRE_CORE_SMTP_HOST:** The host URL of the SMTP server
@@ -13,7 +23,7 @@ In order to allow the system to send emails for [Email Verification](#email-veri
 * **ROKWIRE_CORE_SMTP_PASSWORD:** The password to be used when connecting to the SMTP server
 * **ROKWIRE_CORE_SMTP_EMAIL_FROM:** The email address to be displayed to the user as the "from" address in the verification emails.
 
-### Email Sign In
+#### Email Sign In
 To sign into an existing account, a request must be sent to the [/services/auth/login](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_login) endpoint with the following `creds` and `params` data in the body.
 
 **creds:**
@@ -41,7 +51,7 @@ Below is an example of these elements for a sign-in request:
 
 If the credentials are verified successfully, the account data and tokens will be returned.
 
-### Email Sign Up
+#### Email Sign Up
 To sign up for a new account using the email auth type, a request must be sent to the [/services/auth/login](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_login) endpoint with the following `creds` and `params` data in the body.
 
 **creds:**
@@ -71,29 +81,29 @@ Below is an example of these elements for a sign-up request:
 
 Once the sign up request completes successfully, the user must perform [Email Verification](#email-verification).
 
-### Email Verification
+#### Email Verification
 Email verification can (and should) be performed after a user signs up before they are able to access their account. Enabling this will send the user a verification email after [Email Sign Up](#email-sign-up) with a link that they must click before they will be able to login. This link will expire after some time. Once the link expires, a new one will be generated and sent automatically the next time the user attempts to sign in.
 
 To support this feature, the configurations described in [Email Auth Configuration](#email-auth-configuration) must be completed. 
 
 > **Note:** While highly discouraged in a production system, email verification may be disabled by setting the "verify_email" param to `false` on the email auth type. This will allow users to sign up and login with this auth type without verifying their email address.
 
-### Password Reset
+#### Password Reset
 Users may reset their password by sending a request to the [/services/auth/credential/forgot/initiate](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_credential_forgot_initiate) endpoint. This will send a password reset email to the specified email address with a link that will direct them to a reset password form. 
 
 To support this feature, the configurations described in [Email Auth Configuration](#email-auth-configuration) must be completed. 
 
-## Phone
+### Phone
 Phone authentication can be performed through SMS using [Twilio Verify](https://www.twilio.com/verify). Phone authentication can be performed the same way whether or not the user already has an existing account using the [Phone Login](#phone-login) flow.
 
-### Phone Auth Configuration
+#### Phone Auth Configuration
 In order to enable phone authentication, the following environment variables must be configured on the Core BB:
 
 * **ROKWIRE_CORE_AUTH_TWILIO_ACCOUNT_SID:** The Twilio account SID
 * **ROKWIRE_CORE_AUTH_TWILIO_TOKEN:** The Twilio account auth token
 * **ROKWIRE_CORE_AUTH_TWILIO_SERVICE_SID:** The Twillio Verify service SID 
 
-### Phone Login
+#### Phone Login
 To initiate a login, a request must be sent to the [/services/auth/login](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_login) endpoint with the following `creds` data in the body.
 
 **creds:**
@@ -134,10 +144,10 @@ Below is an example of these elements for a verification request:
 
 If the code is verified successfully, a new account will be created if necessary and the account data and tokens will be returned.
 
-## OpenID Connect (OIDC)
+### OpenID Connect (OIDC)
 The Core BB provides an OpenID Connect (OIDC) integration to allow organizations to link their existing Single Sign-On (SSO) systems. OIDC authentication can be performed the same way whether or not the user already has an existing account using the [OIDC Login](#oidc-login) flow.
 
-### OIDC Configuration
+#### OIDC Configuration
 In order to enable an OIDC provider, an [Identity Provider]() must be created and configured for each supported [Application Type](). The following configurations are available:
 
 | Name    | Key | Type   | Required | Description | 
@@ -153,7 +163,7 @@ In order to enable an OIDC provider, an [Identity Provider]() must be created an
 | Client Secret | client_secret | string | false | The client secret to be used when making a "token" request to the OIDC provider. |
 | Authorize Claims | authorize_claims | string | false | The claims requested from the OIDC provider to be included in the user's token. |
 
-### OIDC Login
+#### OIDC Login
 To login using an OIDC provider, a request should first be made to the [/services/auth/login-url](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_login_url) endpoint to get a pre-formatted login URL for the specified application. An active `redirect_uri` that deeplinks back into the client application must be provided in the body. This endpoint may return some `params` to be stored on the client and sent in subsequent requests along with the login URL.
 
 The client should then direct the user to the login URL to perform login through the configured SSO webpage. Upon successful completion, the user will be directed to the provided redirect URI. 
@@ -200,13 +210,13 @@ The tokens received from the OIDC provider will also be provided to the client i
 }
 ```
 
-## Coming Soon
+### Coming Soon
 Support for the following authentication providers is roadmapped to be added to the Core BB.
 * Firebase
 * SAML
 
-## Linking Authentication Types
-Multiple authentication types can be associated with the same account. For example, a user may initially register for their account using an email and password, then later associate a phone number with that same account. After a new authentication type has been associated, logging in with any of the available auth types will grant access to the same account. 
+### Linking Authentication Types
+Multiple authentication types can be associated with the same user account. For example, a user may initially register for their account using an email and password, then later associate a phone number with that same account. After a new authentication type has been associated, logging in with any of the available auth types will grant access to the same account. 
 
 To link a new auth type, the user must login with a previously associated auth type to get an access token for their account. They can then make a request to the [services/auth/account/auth-type/link](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_account_auth_type_link) endpoint. Just like when signing up, the user may need to verify the new auth type before they will be able to login with it.
 
