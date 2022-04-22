@@ -1,5 +1,5 @@
 # Authentication
-The Core Building Block (Core BB) includes an auth sub-service that provides the mechanisms used to authenticate and authorize users throughout the Rokwire ecosystem.
+The Core BB includes an auth sub-service that provides the mechanisms used to authenticate and authorize users throughout the Rokwire ecosystem.
 
 ## API Keys
 Each client application has an associated API key. To access any of the authentication endpoints this API key must be provided to ensure that the request is coming from a valid client. 
@@ -93,8 +93,12 @@ Users may reset their password by sending a request to the [/services/auth/crede
 
 To support this feature, the configurations described in [Email Auth Configuration](#email-auth-configuration) must be completed. 
 
+> **Warning:** Enabling the password reset email system does reduce the security of the email authentication. While it is convenient for users to be able to reset forgotten passwords, it does allow anyone with access to the registered email to change this password at any time.
+
 ### Phone
 Phone authentication can be performed through SMS using [Twilio Verify](https://www.twilio.com/verify). Phone authentication can be performed the same way whether or not the user already has an existing account using the [Phone Login](#phone-login) flow.
+
+> **Warning:** Phone authentication is less secure than the other methods since only a code delivered by SMS (ie. no password) is required to authenticate successfully. SMS has many known security issues including lack of encryption, vulnerability to phishing, potential for SIM swapping, and others.
 
 #### Phone Auth Configuration
 In order to enable phone authentication, the following environment variables must be configured on the Core BB:
