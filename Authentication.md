@@ -2,7 +2,7 @@
 The Core BB includes an auth sub-service that provides the mechanisms used to authenticate and authorize users throughout the Rokwire ecosystem.
 
 ## API Keys
-Each client application has an associated API key. To access any of the authentication endpoints this API key must be provided to ensure that the request is coming from a valid client. 
+Each client [Application](Concepts#applications) has an associated API key. To access any of the authentication endpoints this API key must be provided to ensure that the request is coming from a valid client. 
 
 > **Note:** These API keys should be used only when sending requests to the Core BB. Other Rokwire Building Blocks should not be storing these API keys directly, as this makes managing and updating them complicated. Instead, the client should use one of the [Auth Flows](Authorization#auth-flows) to retrieve an access token which can be sent to other BBs for authorization purposes. 
 
@@ -148,11 +148,14 @@ Below is an example of these elements for a verification request:
 
 If the code is verified successfully, a new account will be created if necessary and the account data and tokens will be returned.
 
-### OpenID Connect (OIDC)
+### External Authentication Providers
+External Authentication Providers are external systems that handle authentication and identity management. These authentication methods are typically used to enable "Single Sign-On" within organizations, which allow users to authenticate into many applications through one standard system and process. [Identity Providers](Concepts#identity-provider) can be used to configure the integration with these systems. The Core BB supports the following external authentication protocols.
+
+#### OpenID Connect (OIDC)
 The Core BB provides an OpenID Connect (OIDC) integration to allow organizations to link their existing Single Sign-On (SSO) systems. OIDC authentication can be performed the same way whether or not the user already has an existing account using the [OIDC Login](#oidc-login) flow.
 
-#### OIDC Configuration
-In order to enable an OIDC provider, an [Identity Provider]() must be created and configured for each supported [Application Type](). The following configurations are available:
+##### OIDC Configuration
+In order to enable an OIDC provider, an [Identity Provider](Concepts#identity-provider) must be created and configured for each supported [Application Type](Concepts#application-types). The following configurations are available:
 
 | Name    | Key | Type   | Required | Description | 
 |---------| ----|--------|----------|-------------|
@@ -167,7 +170,7 @@ In order to enable an OIDC provider, an [Identity Provider]() must be created an
 | Client Secret | client_secret | string | false | The client secret to be used when making a "token" request to the OIDC provider. |
 | Authorize Claims | authorize_claims | string | false | The claims requested from the OIDC provider to be included in the user's token. |
 
-#### OIDC Login
+##### OIDC Login
 To login using an OIDC provider, a request should first be made to the [/services/auth/login-url](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_login_url) endpoint to get a pre-formatted login URL for the specified application. An active `redirect_uri` that deeplinks back into the client application must be provided in the body. This endpoint may return some `params` to be stored on the client and sent in subsequent requests along with the login URL.
 
 The client should then direct the user to the login URL to perform login through the configured SSO webpage. Upon successful completion, the user will be directed to the provided redirect URI. 
@@ -227,13 +230,14 @@ To link a new auth type, the user must login with a previously associated auth t
 > **Note:** In order to make a request to link a new authentication type, an [Authenticated](Authorization#custom-claims) token must be used. This means that the user must be prompted to [Sign In](Authorization#sign-in-flow) again if the current [Access Token](Authorization#token-types) was generated using the [Refresh Flow](Authorization#refresh-flow).
 
 ## Service Account Authentication
-[Service Accounts]() are accounts intended for use by non-human entities, including [Building Blocks]() and [Third-Party Services](). There are two methods of authenticated that are supported for these accounts.
+[Service Accounts](Concepts#service-accounts) are accounts intended for use by non-human entities, including [Building Blocks](Concepts#building-blocks-bbs) and [Third-Party Services](Concepts#third-party-services). There are two methods of authenticated that are supported for these accounts.
 
 ### Service Static Tokens
 Static Tokens are opaque tokens that can be used to authenticate with a Service Account. To use a static token, a request must be sent to the [/bbs/access-token]() endpoint. The provided static token will be verified and a [Service Access Token](Authorization#token-types) will be returned if successful.
 
+
 ### Service Signatures
-Request Signatures can also be used to authenticate services. To enable this flow, the public key of a [Service Key Pair]() must be registered with the Service Account. The service can then make a request to the [/bbs/access-token]() endpoint signing the request using the process described in [Request Signatures](#request-signatures).
+Request Signatures can also be used to authenticate services. To enable this flow, the public key of a [Service Key Pair](#service-key-pairs) must be registered with the Service Account. The service can then make a request to the [/bbs/access-token]() endpoint signing the request using the process described in [Request Signatures](#request-signatures).
 
 If the signature on the request matches one of the approved public keys, a [Service Access Token](Authorization#token-types) will be returned.
 
@@ -261,7 +265,7 @@ content-length: 141
 ```
 
 ### Signature
-This [Signature String](#signature-string) should then be signed using the private key of the [Service Key Pair](). The Signature should be computed on a [SHA-256](https://datatracker.ietf.org/doc/html/rfc4634) digest of the signature string using the [RSA PSS](https://datatracker.ietf.org/doc/html/rfc4056) algorithm. The result should then be [base64](https://datatracker.ietf.org/doc/html/rfc4648) encoded.
+This [Signature String](#signature-string) should then be signed using the private key of the [Service Key Pair](#service-key-pairs). The Signature should be computed on a [SHA-256](https://datatracker.ietf.org/doc/html/rfc4634) digest of the signature string using the [RSA PSS](https://datatracker.ietf.org/doc/html/rfc4056) algorithm. The result should then be [base64](https://datatracker.ietf.org/doc/html/rfc4648) encoded.
 
 
 ### Signature Authorization Header
@@ -279,3 +283,35 @@ To construct the Signature Authorization Header, the word "Signature" followed b
 ```
 Authorization: Signature keyId="rsa-key-1",algorithm="rsa-sha256",headers="request-line host date digest content-length",signature="Base64(RSA-SHA256(signing string))"
 ```
+
+## Multi-Factor Authentication
+The Core BB supports Multi-Factor Authentication (MFA) for user accounts. MFA provides an additional layer of security beyond passwords. This is especially important when protecting sensitive user data and administrative access. 
+
+### Factors
+Most MFA is based on one of the following authentication factors:
+* Somthing the user knows (knowledge) eg. a password
+* Something the user has (possession) eg. a token, a smartphone 
+* Something the user is (inherent), eg. biometrics (fingerprints, eye iris...)
+
+Since the primary form of authentication is often a password (knowledge), an effective MFA method should represent a different factor (ie. possession or an inherent characterstic).
+
+### Methods
+Several methods of MFA are implemented by the Core BB.
+
+### Time-Based One-Time Password (TOTP)
+[Time-based one-time passwords (TOTP)](https://datatracker.ietf.org/doc/html/rfc6238) is a common form of MFA that generates unique numeric passwords that are valid for a certain time period. Users must download a TOTP client application on their device, such as [Google Authenticator](https://support.google.com/accounts/answer/1066447?hl=en&co=GENIE.Platform) and [Authy](https://authy.com). These are just examples of a couple of the many such clients available. These clients operate offline by storing a secret on the device that is used along with the current time to generate the temporary passwords.
+
+Since the secret needed to generate TOTPs is stored only on the user's device, TOTP is considered to represent ["something the user has"](#multi-factor-authentication).
+
+### Coming Soon
+> **Note:** Email and phone multifactor can only be used with when logging in with a different authentication type.
+
+#### Phone (SMS)
+Since text messages are sent to a phone number tied associated with a specific mobile device, SMS is often considered to represent ["something the user has"](#multi-factor-authentication).
+
+> **Warning:** While SMS is a common method of MFA, there are several key security concerns that it presents, including lack of encryption, vulnerability to phishing, potential for SIM swapping, and others.
+
+#### Email
+Since all that is needed to access an email account is the account password, an email is considered ["something the user knows"](#multi-factor-authentication).
+
+> **Warning:** Since the primary form of authentication often reolies on apassword which is ["something the user knows"](#multi-factor-authentication), emails often cannot be considered "true" MFA. It is also weaker than other methods since it is only as secure as the email itself, which can vary widely.

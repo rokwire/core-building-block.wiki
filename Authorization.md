@@ -49,8 +49,8 @@ The following standard JWT claims are used and guaranteed to be populated.
 |---------| ----|--------|-------------|
 | Subject | sub | string | The unique identifier of the entity the token was issued for. This must be used as the entity's primary ID. This will be populated with the entity's [Account ID](Concepts#account-ids). |
 | Audience | aud | string (comma-separated) | An identifier for the intended recipient of the token. The "rokwire" audience is reserved and indicates that the token should be accepted by all first-party Rokwire services, such as Building Blocks. Otherwise, a specific [Service ID](Concepts#service-ids) may be provided. The audience will be encoded as a comma-separated string in the case that the token is intended for use by multiple services. |
-| Expiration Time | exp | [DateTime]() | The time after which the token is expired and no longer valid. This claim will be a datetime string encoded in the [RFC 3339 format](https://datatracker.ietf.org/doc/html/rfc3339). |
-| Issued At | iat | [DateTime]() | The time at which the token was issued. This claim can be used to calculate the age of the token. It will be a datetime string encoded in the [RFC 3339 format](https://datatracker.ietf.org/doc/html/rfc3339). |
+| Expiration Time | exp | [DateTime](Concepts#datetimes) | The time after which the token is expired and no longer valid. This claim will be a datetime string encoded in the [RFC 3339 format](https://datatracker.ietf.org/doc/html/rfc3339). |
+| Issued At | iat | [DateTime](Concepts#datetimes) | The time at which the token was issued. This claim can be used to calculate the age of the token. It will be a datetime string encoded in the [RFC 3339 format](https://datatracker.ietf.org/doc/html/rfc3339). |
 
 ### Custom Claims
 The following additional custom claims are available in the token. The "Required" field indicates whether or not the claim will always be specified in [Access Tokens](#token-types).
@@ -63,7 +63,7 @@ The following additional custom claims are available in the token. The "Required
 | Auth Type | auth_type | string | true | The [Authentication Type](#authentication) used to generate this token/login session.
 | Permissions | permissions | string (comma-separated) | false | A comma-separated string that lists the [Permissions](#permissions) granted to this entity within the specified application and organization. This claim may be empty if no permissions are granted. |
 | Scope | scope | string (comma-separated) | false | A comma-separated string that lists the [Scopes](#scopes) that this token can be used to access. This claim may be empty if no scopes are granted. |
-| Anonymous | anonymous | boolean | true | A flag indicating that the token was generated for an [Anonymous User](). In this case, the "sub" claim will contain the user's [Anonymous ID](#anonymous-flow) |
+| Anonymous | anonymous | boolean | true | A flag indicating that the token was generated for an [Anonymous User](Concepts#anonymous-users). In this case, the "sub" claim will contain the user's [Anonymous ID](Concepts#anonymous-ids) |
 | Authenticated | authenticated | boolean | true | A flag indicating that this token was generated in response to an authentication request, as opposed to a refresh request. |
 | Service | service | boolean | true | A flag indicating that this token was generated for a [Service Account](Concepts#service-accounts). |
 | First-Party | first_party | boolean | true| A flag indicating that this token was generated for use by first-party services. If the "service" flag is set, this indicates that the service is a first-party service (eg. Building Block). Otherwise, this indicates that the token is a [Scoped Token](#token-types) for use by a third-party service. |
@@ -82,17 +82,17 @@ Claims containing personal info on the user for display purposes. These claims *
 | Phone | phone | string | false | The user's primary phone number. |
 
 ## Token Verification
-Tokens may be verified by using the [Service Registration]() record for the `auth` service. This service registration record is publicly available through the [/bbs/service-regs](http://localhost/core/doc/ui/index.html#/BBs/get_bbs_service_regs) endpoint.
+Tokens may be verified by using the [Service Registration](Concepts#service-registrations) record for the `auth` service. This service registration record is publicly available through the [/bbs/service-regs](http://localhost/core/doc/ui/index.html#/BBs/get_bbs_service_regs) endpoint.
 
 ## User Authorization
 Users may authorize services to perform certain actions or access certain data on their behalf. To do this, the user may generate a [Scoped Token](#token-types) throught the [Scoped Flow](#scoped-flow).
 ### Scopes
 Scopes are the fundamental unit used to define what actions and resources an entity is authorized to access on behalf of a user. Scopes are structured in the following format `{service_id}:{resource}:{operation}` where:
-* `service_id` - The [Service ID]() of the service that the scope applies to. Eg. the `core` Service ID indicates that this scope applies for the Core BB.
+* `service_id` - The [Service ID](Concepts#service-ids) of the service that the scope applies to. Eg. the `core` Service ID indicates that this scope applies for the Core BB.
 * `resource` - The resource that is covered by the scope. Eg. the `email` resource may indicate that this scope applies to the user's email address.
 * `operation` - The operation that is permitted on the specified resource. Eg. the `read` operation may indicate that the scope authorizes read access.
 
-Scopes are granted by a user to a service for to enable the service to provide them with some functionality in exchange for limited access to their data in the Rokwire ecosystem. They can do this through the [Scoped Token Flow]()
+Scopes are granted by a user to a service for to enable the service to provide them with some functionality in exchange for limited access to their data in the Rokwire ecosystem. They can do this through the [Scoped Flow](#scoped-flow)
 
 > **Note:** While [Permissions](#permissions) are used to define which administrative actions can be taken, scopes indicate what actions may be taken on a user's behalf. 
 
@@ -137,14 +137,14 @@ A `group` is a collection of users that share the same roles and permissions. It
 There are several different process flows that must be followed to authenticate and authorize entities in the system.
 
 ### Sign In Flow
-The most basic auth flow in the system is the Sign In Flow. This is the flow that users will take when establishing a new [Login Session](#login-sessions). To do so, the user must authenticate using an [Auth Type](#authentication) that has previously been associated with their account through the [/services/auth/login](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_login) endpoint. The response of a successful authentication will contain the user's [Account]() information, an [Access Token](#token-types), and a [Refresh Token](#token-types) if enabled.
+The most basic auth flow in the system is the Sign In Flow. This is the flow that users will take when establishing a new [Login Session](#login-sessions). To do so, the user must authenticate using an [Auth Type](#authentication) that has previously been associated with their account through the [/services/auth/login](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_login) endpoint. The response of a successful authentication will contain the user's [Account](Concepts#accounts) information, an [Access Token](#token-types), and a [Refresh Token](#token-types) if enabled.
 
 > **Note:** For admin users, the [/admin/auth/login](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Admin/post_admin_auth_login) endpoint should be used instead
 
 The Sign In Flow may complete unsuccessfully in several situations. If the provided credentials do not match with an existing account, the user must [Sign Up](#sign-up-flow) before they can login. If the user has not yet [Verified](#authentication) the auth type they attempted to use, they must do so before continuing. If the provided credentials are not valid, an authentication error will be returned.
 
 ### Sign Up Flow
-When a new user would like to create an [Account]() for the first time, they must perfrom the Sign Up Flow. This will generate a new account record in the system and initiate [Verification](#authentication) if necessary. This flow is also initiated through the [/services/auth/login](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_login) endpoint, however some additional parameters may be required when compared to the [Sign In Flow](#sign-in-flow) depending on the [Auth Type](#authentication).
+When a new user would like to create an [Account](Concepts#accounts) for the first time, they must perfrom the Sign Up Flow. This will generate a new account record in the system and initiate [Verification](#authentication) if necessary. This flow is also initiated through the [/services/auth/login](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_login) endpoint, however some additional parameters may be required when compared to the [Sign In Flow](#sign-in-flow) depending on the [Auth Type](#authentication).
 
 > **Note:** For admin users, the [/admin/auth/login](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Admin/post_admin_auth_login) endpoint should be used instead
 
@@ -153,7 +153,7 @@ Upon comlpeting the sign up request, the user must perform any necessary verific
 If the provided credentials already match with an existing account, an error will be returned. 
 
 ### Refresh Flow
-The Refresh Flow allows a client application to retrieve a new [Access Token](#token-types) once the current access token expires without any user interaction. This flow may be disabled for some [App Types](). If it is enabled, the client will receive a [Refresh Token](#token-types) along with the access token. To initiate the refresh flow, this refresh token is sent to the [/services/auth/refresh](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_refresh) endpoint.
+The Refresh Flow allows a client application to retrieve a new [Access Token](#token-types) once the current access token expires without any user interaction. This flow may be disabled for some [Application Types](Concepts#application-types). If it is enabled, the client will receive a [Refresh Token](#token-types) along with the access token. To initiate the refresh flow, this refresh token is sent to the [/services/auth/refresh](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_refresh) endpoint.
 
 > **Note:** For admin users, the [/admin/auth/refresh](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Admin/post_admin_auth_refresh) endpoint should be used instead
 
@@ -165,12 +165,12 @@ This request will return an [Anonymous ID](Concepts#anonymous-ids) that can be s
 > **Warning:** Since an [API Key](Authentication#api-keys) is the only form of credential needed to perform this flow, an anonymous token should **ONLY** be used to access public information. No private user information should be stored associated with an Anonymous ID. An Anonymous Token should **NEVER** receive access to any private user data. 
 
 ### Scoped Flow
-The Scoped Flow is intended for users to authorize [Third-Party Services]() to access their data. In order to use this flow, the [Sign In Flow](#sign-in-flow) must be performed first to retrieve a [User Access Token](#token-types). This token can then be sent to the [/services/auth/authorize-service](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_authorize_service) endpoint to authorize a specific service with specific [Scopes](#scopes) and receive a [Scoped Access Token](#token-types) that can be shared with that service. 
+The Scoped Flow is intended for users to authorize [Third-Party Services](Concepts#third-party-services) to access their data. In order to use this flow, the [Sign In Flow](#sign-in-flow) must be performed first to retrieve a [User Access Token](#token-types). This token can then be sent to the [/services/auth/authorize-service](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_authorize_service) endpoint to authorize a specific service with specific [Scopes](#scopes) and receive a [Scoped Access Token](#token-types) that can be shared with that service. 
 
 Upon receiving the Scoped Access Token, the service can then verify the token, then pass it along to other Rokwire Building Blocks to retrieve information about the user that has been approved. 
 
 ### Service Flow
-To authorize requests between [Services](), the Service Flow can be used to generate a [Service Access Token](#token-types) for a [Service Account](). The Service Flow involves performing one of the supported forms of [Service Account Authentication](Authentication#service-account-authentication) by making a request to the [/bbs/access-token]() endpoint.
+To authorize requests between [Services](Concepts#services), the Service Flow can be used to generate a [Service Access Token](#token-types) for a [Service Account](Concepts#service-accounts). The Service Flow involves performing one of the supported forms of [Service Account Authentication](Authentication#service-account-authentication) by making a request to the [/bbs/access-token]() endpoint.
 
 > **Note:** For third-party services, the [/tps/access-token]() endpoint should be used instead
 
@@ -181,40 +181,8 @@ Exceptions to this guideline occur when the Building Blocks are performing some 
 ## Login Sessions
 Whenever a user successfully authenticates through the [Sign In Flow](#sign-in-flow), a new login session will be created. This will store information about the user account, the device they authenticated from, the authentication method used, and other state information. These login sessions are used to enable the [Refresh Flow](#refresh-flow) and keep track of the necessary to detect and prevent abuse of [Refresh Tokens](#token-types). 
 
-There are several mechanisms available to manage the lifetime of login sessions in the Login Session Settings of an [Application Organization](). These include the following:
+There are several mechanisms available to manage the lifetime of login sessions in the Login Session Settings of an [Application/Organization](Concepts#applicationorganizations). These include the following:
 * **Max Concurrent Sessions** - The maximum number of concurrent login sessions that a single user can have. Once this maximum has been reached, the session that has not been used in the longest time will be removed before any new ones are created.
 * **Inactivity Expiration Policy** - A policy that defines the maximum duration that a login session can be valid without being used. Using a the [Refresh Flow](#refresh-flow) with a token from this session will reset this timer. 
 * **Time Since Login Expiration Policy** - A policy that defines the maximum duration that a login session can be valid since it was created by a login event. If this policy is active, no session can be older than the specified duration.
 * **Yearly Expiration Policy** - A policy that defines a specific day/time during the year that all login sessions become invalid. Each year on the specified day/time, any login session that was created over a year ago will be removed.
-
-## Multi-Factor Authentication
-The Core BB supports Multi-Factor Authentication (MFA) for user accounts. MFA provides an additional layer of security beyond passwords. This is especially important when protecting sensitive user data and administrative access. 
-
-### Factors
-Most MFA is based on one of the following authentication factors:
-* Somthing the user knows (knowledge) eg. a password
-* Something the user has (possession) eg. a token, a smartphone 
-* Something the user is (inherent), eg. biometrics (fingerprints, eye iris...)
-
-Since the primary form of authentication is often a password (knowledge), an effective MFA method should represent a different factor (ie. possession or an inherent characterstic).
-
-### Methods
-Several methods of MFA are implemented by the Core BB.
-
-### Time-Based One-Time Password (TOTP)
-[Time-based one-time passwords (TOTP)](https://datatracker.ietf.org/doc/html/rfc6238) is a common form of MFA that generates unique numeric passwords that are valid for a certain time period. Users must download a TOTP client application on their device, such as [Google Authenticator](https://support.google.com/accounts/answer/1066447?hl=en&co=GENIE.Platform) and [Authy](https://authy.com). These are just examples of a couple of the many such clients available. These clients operate offline by storing a secret on the device that is used along with the current time to generate the temporary passwords.
-
-Since the secret needed to generate TOTPs is stored only on the user's device, TOTP is considered to represent ["something the user has"](#multi-factor-authentication).
-
-### Coming Soon
-> **Note:** Email and phone multifactor can only be used with when logging in with a different authentication type.
-
-#### Phone (SMS)
-Since text messages are sent to a phone number tied associated with a specific mobile device, SMS is often considered to represent ["something the user has"](#multi-factor-authentication).
-
-> **Warning:** While SMS is a common method of MFA, there are several key security concerns that it presents, including lack of encryption, vulnerability to phishing, potential for SIM swapping, and others.
-
-#### Email
-Since all that is needed to access an email account is the account password, an email is considered ["something the user knows"](#multi-factor-authentication).
-
-> **Warning:** Since the primary form of authentication often reolies on apassword which is ["something the user knows"](#multi-factor-authentication), emails often cannot be considered "true" MFA. It is also weaker than other methods since it is only as secure as the email itself, which can vary widely.

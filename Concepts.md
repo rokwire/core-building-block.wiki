@@ -35,6 +35,12 @@ Identifiers are unique IDs that are associated with each [Application](#applicat
 ### Application Type Versions
 Versions follow a `<major>.<minor>.<patch>` [Semantic Versioning](https://semver.org/spec/v2.0.0.html) format. Each new release of a client should have an associated new Version. 
 
+## Standard Applications
+Standard Applications are Applications which deliver content and services to standard end-users. These applications can be thought of as the "product" and will most likely be distributed publicly through a mobile app store or public website. While authentication may be required, no specific priveleges need to be granted for users to access or use these applications.
+
+## Admin Applications
+Admin Applications are Applications intended for use by [Organization Admins](Administration#organization-admins) and [System Admins](Administration#system-admins) who manage components of the system that extend across applications. Depending on the [Permissions](Authorization#permissions) and [Roles](Authorization#roles) granted, Admin Applications display tools that can be used to manage the authorized resources. These Applications should not be distributed publicly, and should only be accessible to approved [Admins](Administration#administration). Additional authentication layers (eg. [MFA](Authentication#multi-factor-authentication)) should be required to protect accounts in these Applications.
+
 # Application/Organizations
 Application/Organizations (ApplicationOrganization, AppOrg) contain the configurations which join each application with the relevant organizations. Each Application/Organization is associated with one [Application](#applications) and one [Organization](#organizations), however each Application can have multiple Application/Organization associating it with different organizations (a multi-tenant application), and each Organization can have multiple Application/Organization associating it with different applications (multiple client applications within an organization).
 
@@ -105,12 +111,20 @@ Each Service Registration contains the following information:
 ## Service IDs
 The unique ID for the associated service. This ID is a human-readable name that represents the functionality provided by the service (eg. "core" for the Core BB). This ID can be used to locate the Service Registration record, and therefore must remain consistent in its association with a specific service.
 
+## Service Key Pairs
+Service Key Pairs are asymmetric cryptographic key pairs which are used to encrypt or sign data that is sent to or from a given [Service](Concepts#services). Asymmetric cryptography involves a key "pair" consisting of a "public" key and a "private" key. The private key must be stored securely and known only to the owner (ie. the service). The public key may be published publicly for use by others to encrypt data that can only be decrypted by the associated private key,  or verify signatures that could have only been created by the associated private key.
+
+Currently, [RSA](https://datatracker.ietf.org/doc/html/rfc8017) is the only cryptographic algorithm that is supported by the Core BB for this purpose.
+
 ## Public Key
-A Public Key (PubKey) is the public key of the keypair of a given service used to [sign requests](Authentication#request-signatures), receive encrypted data, or perform other cryptographic functions. 
+A Public Key (PubKey) is the public key of [Service Key Pair](#service-key-pairs) used to [sign requests](Authentication#request-signatures), receive encrypted data, or perform other cryptographic functions. 
 
 Public Key records contain the following information:
 * Key PEM (`key_pem`) - A [PEM encoded](https://datatracker.ietf.org/doc/html/rfc7468) representation of the public key.
 * Algorithm (`alg`) - The signing algorithm that this public key should be used with. For example, "RS256" indicates that this key should be used to compute a signature on the [SHA-256](https://datatracker.ietf.org/doc/html/rfc4634) digest of the data using the [RSA PSS](https://datatracker.ietf.org/doc/html/rfc4056) algorithm.
+
+# Identity Provider
+Identity Providers contain the configurations to support [External Authentication Providers](Authentication#external-authentication-providers). The settings for these providers can be configured for each [Application Type](#application-types). The configurations are specific to the provider type, however they typically include information about the provider host, application identifiers, secrets, and any other information needed to successfully complete the authentication process. 
 
 # Date/Times
 Date/Times (DateTimes, timestamps) are structures which represent a specific moment in time. In the Rokwire ecosystem, we have adopted the [RFC 3339 format](https://datatracker.ietf.org/doc/html/rfc3339) for all Date/Times sent to the [Services](#services). 
