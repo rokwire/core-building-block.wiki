@@ -2,10 +2,10 @@
 The Core BB manages many administrative components of the system. There are several concepts and strategies that are used to handle these administrative users and features.
 
 ## Admins
-Admins are users who are granted additional priveleges for use in [Admin Authorization](Authorization#admin-authorization). There are several types of Admins defined within the Core BB.
+Admins are users who are granted additional privileges for use in [Admin Authorization](Authorization#admin-authorization). There are several types of Admins defined within the Core BB.
 
 ## Application Admins
-Application Admins are users who are granted permissions to perform some administrative function(s) within a specific [Standard Application](Concepts#standard-applications). These Admins are restricted to perform actions within the [Application/Organization](Concepts#applicationorganizations) that they are a member of. Administrative functions intended for these admins are exposed on the `/services` path of [Services](Concepts#services), indicating that they are intended to be called from a [Standard Application](Concepts#standard-applications), and protected with the relevant permissions.
+Application Admins are users who are granted permissions to perform some administrative function(s) within a specific [Standard Application](Concepts#standard-applications). These Admins are restricted to perform actions within the [Application/Organization](Concepts#applicationorganizations) that they are a member of. Administrative functions intended for these admins are exposed on the `/services` path of [Services](Concepts#services), indicating that they are intended to be called from a [Standard Application](Concepts#standard-applications), and protected with the relevant [Permissions](Authorization#permissions).
 
 ## Organization Admins
 Organization Admins are users who are granted access to organizational administrative tools and functions available in [Admin Applications](Concepts#admin-applications). These admins will receive cross-application access to manage configurations and settings that impact the entire organization through APIs exposed on the `/admin` path by [Services](Concepts#services). These APIs will require that the user's [Access Token](Authorization#token-types) contain the ["admin"](Authorization#custom-claims) flag claim, as well as the relevant [Permissions](Authorization#permissions).

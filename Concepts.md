@@ -92,9 +92,9 @@ Anonymous IDs **MUST NEVER** be associated with personal information about the u
 # Service Accounts
 Service Accounts are accounts associated with non-human entities. These service accounts are used to enable secure communication between automated systems, even when no specific user request is being served. In these cases, the services will need to be able to recognize that the request is coming from another authorized service within the system. 
 
-Service accounts can be associated with a specific [Application](#applications), a specific [Organization](#organizations), both, or neither. In the case where an application or organization is not specified, the service account will get access to all applications or organizations respectively. 
+Service accounts can be associated with a specific [Application](#applications), a specific [Organization](#organizations), both, or neither. In the case where an application or organization is not specified, the service account will get access to all applications or organizations respectively. They may also be granted [Permissions](Authorization#permissions) to grant access to specific APIs throughout the system. Service Accounts may be created for [First-Party Services](#first-party-services) or [Third-Party Services](#third-party-services), and therefore contain a "first-party" flag to differentiate between the two.
 
-Service accounts also 
+In order to make use of Service Accounts, the associated service must use the [Service Authorization Flow](Authorization#service-flow). In doing so, they will receive [Service Access Tokens](Authorization#token-types) that can be verified to ensure that the service has the appropriate permissions or properties to access an API. These Service Accounts may also be associated with a [Service Registration](#service-registrations) record to validate that the token belongs to a specific registered service if such a restriction is necessary.
 
 # Service Registrations
 A Service Registration (ServiceReg) is a record containing the basic information about each [Service](#services) in the Rokwire ecosystem. These records are stored in the Core BB and published publicly so that other services, client applications, and community members can verify that they are communicating with a known service. 
