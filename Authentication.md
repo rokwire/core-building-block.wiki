@@ -199,6 +199,7 @@ Below is an example of these elements:
 
 The Core BB will then complete the remainder of the OIDC authentication flow. If it is successful, a new account will be created if necessary and the account data and tokens will be returned. 
 
+###### OIDC Access Tokens
 The tokens received from the OIDC provider will also be provided to the client in the `params` field of the response. Below is an example of this response:
 
 ```json
