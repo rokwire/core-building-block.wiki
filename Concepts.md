@@ -116,14 +116,14 @@ Service Key Pairs are asymmetric cryptographic key pairs which are used to encry
 
 Currently, [RSA](https://datatracker.ietf.org/doc/html/rfc8017) is the only cryptographic algorithm that is supported by the Core BB for this purpose.
 
-## Public Key
+## Public Keys
 A Public Key (PubKey) is the public key of [Service Key Pair](#service-key-pairs) used to [sign requests](Authentication#request-signatures), receive encrypted data, or perform other cryptographic functions. 
 
 Public Key records contain the following information:
 * Key PEM (`key_pem`) - A [PEM encoded](https://datatracker.ietf.org/doc/html/rfc7468) representation of the public key.
 * Algorithm (`alg`) - The signing algorithm that this public key should be used with. For example, "RS256" indicates that this key should be used to compute a signature on the [SHA-256](https://datatracker.ietf.org/doc/html/rfc4634) digest of the data using the [RSA PSS](https://datatracker.ietf.org/doc/html/rfc4056) algorithm.
 
-# Identity Provider
+# Identity Providers
 Identity Providers contain the configurations to support [External Authentication Providers](Authentication#external-authentication-providers). The settings for these providers can be configured for each [Application Type](#application-types). The configurations are specific to the provider type, however they typically include information about the provider host, application identifiers, secrets, and any other information needed to successfully complete the authentication process. 
 
 # Date/Times
