@@ -15,7 +15,7 @@ The Rokwire ecosystem also provides support for services developed by third-part
 > **Warning:** User data **MUST NEVER** be shared with a third-party service without the explicit consent of the user. This also means that [User Tokens](Authorization#token-types) **MUST NEVER** be shared with these services.
 
 # Organizations
-The Core BB defines the concept of an Organization (Org) as an independant tenant within the Rokwire ecosystem (eg. University of Illinois Urbana-Champaign). The data for each organization will be isolated so that the Rokwire platform may be used in multi-tenant environments. All Rokwire services are required to understand and preserve isolation between organizations within the system. 
+The Core BB defines the concept of an Organization (Org) as an independent tenant within the Rokwire ecosystem (eg. University of Illinois Urbana-Champaign). The data for each organization will be isolated so that the Rokwire platform may be used in multi-tenant environments. All Rokwire services are required to understand and preserve isolation between organizations within the system. 
 
 # Applications
 An Application (App) represents a client application within the Rokwire ecosystem (eg. the [Illinois app](https://github.com/rokwire/illinois-app)). Each Application has an associated [API Key](Authentication#api-keys) that is used to verify that traffic is coming from a valid client.
@@ -26,7 +26,7 @@ An Application may have multiple Application Types (ApplicationType, AppType), e
 An Application Type has an ID (unique, system generated), name (human readable, eg. Illinois Android App), identifier, and version.
 
 ### Application Type Identifiers
-Identifiers are unique IDs that are associated with each [Application](#applications) client. This ID is dependant on the distribution platform:
+Identifiers are unique IDs that are associated with each [Application](#applications) client. This ID is dependent on the distribution platform:
 
 * Android: [Application ID](https://developer.android.com/studio/build/configure-app-module#set-application-id)
 * iOS: [Bundle ID](https://developer.apple.com/documentation/appstoreconnectapi/bundle_ids)
@@ -36,7 +36,7 @@ Identifiers are unique IDs that are associated with each [Application](#applicat
 Versions follow a `<major>.<minor>.<patch>` [Semantic Versioning](https://semver.org/spec/v2.0.0.html) format. Each new release of a client should have an associated new Version. 
 
 ## Standard Applications
-Standard Applications are Applications which deliver content and services to standard end-users. These applications can be thought of as the "product" and will most likely be distributed publicly through a mobile app store or public website. While authentication may be required, no specific priveleges need to be granted for users to access or use these applications.
+Standard Applications are Applications which deliver content and services to standard end-users. These applications can be thought of as the "product" and will most likely be distributed publicly through a mobile app store or public website. While authentication may be required, no specific privileges need to be granted for users to access or use these applications.
 
 ## Admin Applications
 Admin Applications are Applications intended for use by [Organization Admins](Administration#organization-admins) and [System Admins](Administration#system-admins) who manage components of the system that extend across applications. Depending on the [Permissions](Authorization#permissions) and [Roles](Authorization#roles) granted, Admin Applications display tools that can be used to manage the authorized resources. These Applications should not be distributed publicly, and should only be accessible to approved [Admins](Administration#administration). Additional authentication layers (eg. [MFA](Authentication#multi-factor-authentication)) should be required to protect accounts in these Applications.
@@ -45,7 +45,7 @@ Admin Applications are Applications intended for use by [Organization Admins](Ad
 Application/Organizations (ApplicationOrganization, AppOrg) contain the configurations which join each application with the relevant organizations. Each Application/Organization is associated with one [Application](#applications) and one [Organization](#organizations), however each Application can have multiple Application/Organization associating it with different organizations (a multi-tenant application), and each Organization can have multiple Application/Organization associating it with different applications (multiple client applications within an organization).
 
 # Application Configs
-An Application Config (ApplicationConfig, AppConfig) contains the information necessary for a client [Application](#applications) to send requests to the services and any other settings that the app depends on. Application Configs are associated with a specific [Application Type](#application-types), so that the configurations can be modified independantly for each client or platform. These configs are stored and managed in the Core BB, and may be edited at any time. 
+An Application Config (ApplicationConfig, AppConfig) contains the information necessary for a client [Application](#applications) to send requests to the services and any other settings that the app depends on. Application Configs are associated with a specific [Application Type](#application-types), so that the configurations can be modified independently for each client or platform. These configs are stored and managed in the Core BB, and may be edited at any time. 
 
 The Core BB also provides a versioning system for these configs. Each Application Config record is associated with a specific [Application Type Version](#application-type-versions). When the client sends a request to the [/services/application/configs](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_application_configs) endpoint to retrieve these configs, it should specify its current Version. The Core BB will then find and return the Application Config document with the highest version below or equal to the specified version. This system enables admins to define a new set of configs for any release, but does not necessitate this for each release if nothing needs to be changed since the previous release. 
 
