@@ -58,7 +58,7 @@ The Account ID is the primary identifier for the user throughout the system. Thi
 ## External IDs
 External IDs are identifiers used by systems external to Rokwire. These IDs **MUST ONLY** be used when communicating with these external systems. If data is retrieved from one of these external systems using this external ID, it should then be associated with the [Account ID](#account-ids) for further processing or storage within Rokwire.  
 
-## Profile
+## Profiles
 The user Profile contains the user's personal information, including:
 
 > **Note:** All of this information is provided at the user's discretion, and therefore may not be populated or accurate. Any of this information that is available **MUST NOT** be shared with any other users or external systems without the user's explicit consent. 
