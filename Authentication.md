@@ -113,7 +113,7 @@ To initiate a login, a request must be sent to the [/services/auth/login](https:
 **creds:**
 * **phone (string)** - The users phone number to be used during authentication
 
-Below is an example of these elements for the intiation request:
+Below is an example of these elements for the initiation request:
 ```json
 {
 	"auth_type": "phone",
@@ -219,7 +219,7 @@ The tokens received from the OIDC provider will also be provided to the client i
 ```
 
 ### Coming Soon
-Support for the following authentication providers is roadmapped to be added to the Core BB.
+Support for the following authentication providers is road mapped to be added to the Core BB.
 * Firebase
 * SAML
 
@@ -244,7 +244,7 @@ If the signature on the request matches one of the approved public keys, a [Serv
 
 ## Request Signatures
 [comment]: # (TODO: Move this description to the auth library documentation)
-Request Signatures provide a mechanism to authenticate and verify the integrity of a request. The implmentation of these signatures supported by the Core BB is based on the [HTTP Signatures Draft](https://tools.ietf.org/id/draft-cavage-http-signatures-01.html).
+Request Signatures provide a mechanism to authenticate and verify the integrity of a request. The implementation of these signatures supported by the Core BB is based on the [HTTP Signatures Draft](https://tools.ietf.org/id/draft-cavage-http-signatures-01.html).
 
 >**Note:** The [Auth Library](https://github.com/rokwire/core-auth-library-go) `sigauth` package implements this signature specification and exposes high level interfaces that can be used to quickly and conveniently sign requests. Using and staying up to date with the Auth Library is the easiest way to ensure your signatures will remain compatible with the Core BB.
 
@@ -290,11 +290,11 @@ The Core BB supports Multi-Factor Authentication (MFA) for user accounts. MFA pr
 
 ### Factors
 Most MFA is based on one of the following authentication factors:
-* Somthing the user knows (knowledge) eg. a password
+* Something the user knows (knowledge) eg. a password
 * Something the user has (possession) eg. a token, a smartphone 
 * Something the user is (inherent), eg. biometrics (fingerprints, eye iris...)
 
-Since the primary form of authentication is often a password (knowledge), an effective MFA method should represent a different factor (ie. possession or an inherent characterstic).
+Since the primary form of authentication is often a password (knowledge), an effective MFA method should represent a different factor (ie. possession or an inherent characteristic).
 
 ### Methods
 Several methods of MFA are implemented by the Core BB.
@@ -315,4 +315,4 @@ Since text messages are sent to a phone number tied associated with a specific m
 #### Email
 Since all that is needed to access an email account is the account password, an email is considered ["something the user knows"](#multi-factor-authentication).
 
-> **Warning:** Since the primary form of authentication often reolies on apassword which is ["something the user knows"](#multi-factor-authentication), emails often cannot be considered "true" MFA. It is also weaker than other methods since it is only as secure as the email itself, which can vary widely.
+> **Warning:** Since the primary form of authentication often relies on a password which is ["something the user knows"](#multi-factor-authentication), emails often cannot be considered "true" MFA. It is also weaker than other methods since it is only as secure as the email itself, which can vary widely.
