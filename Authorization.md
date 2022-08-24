@@ -7,7 +7,7 @@ The public key of the keypair used to sign these tokens is published publicly by
 There are several types of tokens that are provided by the Core BB. 
 * **Access:** Access tokens are JWTs populated with information necessary to authorize access to resources throughout the system. 
   * **User:** A User Access Token can be generated through the user [Sign In Flow](#sign-in-flow) and [Refresh Flow](#refresh-flow). These tokens provide full access to a user's data and therefore **MUST ONLY** be sent to other first-party Rokwire [Building Blocks/services](Concepts#building-blocks-bbs). 
-  * **Anonymous:** An Anonymous Access Token can be genereated through the [Anonymous Flow](#anonymous-flow). These tokens can be generated without any authentication, and therefore **MUST ONLY** be allowed to access public data that any user of the application would be permitted to access.
+  * **Anonymous:** An Anonymous Access Token can be generated through the [Anonymous Flow](#anonymous-flow). These tokens can be generated without any authentication, and therefore **MUST ONLY** be allowed to access public data that any user of the application would be permitted to access.
   * **Scoped:** A Scoped Access Token may be generated to grant limited authorization to a specific third-party service through the user [Scoped Flow](#scoped-flow). These tokens **MUST ONLY** be sent to the specified [Third-Party Service](Concepts#third-party-services) and other first-party [Building Blocks/services](Concepts#building-blocks-bbs).
   * **Service:** Service Access Tokens can be generated through the [Service Flow](#service-flow) to allow services to authorize each other. 
 * **Refresh:** Refresh tokens are opaque tokens that can be generated along with a [Login Session](#login-sessions) to enable applications to retrieve fresh access tokens without user interaction. Upon use, these tokens will be rotated and the new refresh token will be returned. These tokens **MUST ONLY** be sent to the Core BB. 
@@ -85,7 +85,7 @@ Claims containing personal info on the user for display purposes. These claims *
 Tokens may be verified by using the [Service Registration](Concepts#service-registrations) record for the `auth` service. This service registration record is publicly available through the [/bbs/service-regs](http://localhost/core/doc/ui/index.html#/BBs/get_bbs_service_regs) endpoint.
 
 ## User Authorization
-Users may authorize services to perform certain actions or access certain data on their behalf. To do this, the user may generate a [Scoped Token](#token-types) throught the [Scoped Flow](#scoped-flow).
+Users may authorize services to perform certain actions or access certain data on their behalf. To do this, the user may generate a [Scoped Token](#token-types) through the [Scoped Flow](#scoped-flow).
 ### Scopes
 Scopes are the fundamental unit used to define what actions and resources an entity is authorized to access on behalf of a user. Scopes are structured in the following format `{service_id}:{resource}:{operation}` where:
 * `service_id` - The [Service ID](Concepts#service-ids) of the service that the scope applies to. Eg. the `core` Service ID indicates that this scope applies for the Core BB.
@@ -144,11 +144,11 @@ The most basic auth flow in the system is the Sign In Flow. This is the flow tha
 The Sign In Flow may complete unsuccessfully in several situations. If the provided credentials do not match with an existing account, the user must [Sign Up](#sign-up-flow) before they can login. If the user has not yet [Verified](#authentication) the auth type they attempted to use, they must do so before continuing. If the provided credentials are not valid, an authentication error will be returned.
 
 ### Sign Up Flow
-When a new user would like to create an [Account](Concepts#accounts) for the first time, they must perfrom the Sign Up Flow. This will generate a new account record in the system and initiate [Verification](#authentication) if necessary. This flow is also initiated through the [/services/auth/login](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_login) endpoint, however some additional parameters may be required when compared to the [Sign In Flow](#sign-in-flow) depending on the [Auth Type](#authentication).
+When a new user would like to create an [Account](Concepts#accounts) for the first time, they must perform the Sign Up Flow. This will generate a new account record in the system and initiate [Verification](#authentication) if necessary. This flow is also initiated through the [/services/auth/login](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Services/post_services_auth_login) endpoint, however some additional parameters may be required when compared to the [Sign In Flow](#sign-in-flow) depending on the [Auth Type](#authentication).
 
 > **Note:** For admin users, the [/admin/auth/login](https://api.rokwire.illinois.edu/core/doc/ui/index.html#/Admin/post_admin_auth_login) endpoint should be used instead
 
-Upon comlpeting the sign up request, the user must perform any necessary verification, then they will be able to follow the [Sign In Flow](#sign-in-flow) to login to the account and receive their access token.
+Upon completing the sign up request, the user must perform any necessary verification, then they will be able to follow the [Sign In Flow](#sign-in-flow) to login to the account and receive their access token.
 
 If the provided credentials already match with an existing account, an error will be returned. 
 
