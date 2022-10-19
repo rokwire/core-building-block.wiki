@@ -149,13 +149,13 @@ Below is an example of these elements for a verification request:
 If the code is verified successfully, a new account will be created if necessary and the account data and tokens will be returned.
 
 ### External Authentication Providers
-External Authentication Providers are external systems that handle authentication and identity management. These authentication methods are typically used to enable "Single Sign-On" within organizations, which allow users to authenticate into many applications through one standard system and process. [Identity Providers](Concepts#identity-provider) can be used to configure the integration with these systems. The Core BB supports the following external authentication protocols.
+External Authentication Providers are external systems that handle authentication and identity management. These authentication methods are typically used to enable "Single Sign-On" within organizations, which allow users to authenticate into many applications through one standard system and process. [Identity Providers](Concepts#identity-providers) can be used to configure the integration with these systems. The Core BB supports the following external authentication protocols.
 
 #### OpenID Connect (OIDC)
 The Core BB provides an OpenID Connect (OIDC) integration to allow organizations to link their existing Single Sign-On (SSO) systems. OIDC authentication can be performed the same way whether or not the user already has an existing account using the [OIDC Login](#oidc-login) flow.
 
 ##### OIDC Configuration
-In order to enable an OIDC provider, an [Identity Provider](Concepts#identity-provider) must be created and configured for each supported [Application Type](Concepts#application-types). The following configurations are available:
+In order to enable an OIDC provider, an [Identity Provider](Concepts#identity-providers) must be created and configured for each supported [Application Type](Concepts#application-types). The following configurations are available:
 
 | Name    | Key | Type   | Required | Description | 
 |---------| ----|--------|----------|-------------|
